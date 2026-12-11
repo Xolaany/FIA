@@ -1,0 +1,224 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="frontend.Views.FormProcesamiento"
+             Background="#0B132B">
+
+    <UserControl.Styles>
+        <Style Selector="Button.btn-primary">
+            <Setter Property="Background" Value="#3A86FF"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.btn-primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1D4ED8"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+
+        <Style Selector="Button.btn-btn">
+            <Setter Property="Background" Value="#0F172A"/>
+            <Setter Property="Foreground" Value="#38BDF8"/>
+            <Setter Property="BorderBrush" Value="#38BDF8"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.btn-btn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#38BDF8"/>
+            <Setter Property="Foreground" Value="#0F172A"/>
+        </Style>
+
+        <Style Selector="Button.btn-success">
+            <Setter Property="Background" Value="#10B981"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.btn-success:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#059669"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+
+        <Style Selector="Button.btn-reset">
+            <Setter Property="Background" Value="#7F1D1D"/>
+            <Setter Property="Foreground" Value="#FCA5A5"/>
+            <Setter Property="BorderBrush" Value="#EF4444"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.btn-reset:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#DC2626"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+
+        <Style Selector="Button.btn-nav">
+            <Setter Property="Background" Value="#1E293B"/>
+            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="BorderBrush" Value="#334155"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.btn-nav:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#334155"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto, *, Auto">
+        <!-- Barra de Encabezado Superior con Navegación para volver a Captura -->
+        <Border Grid.Row="0" Background="#1C2541" Padding="20,12" BoxShadow="0 2 10 0 #20000000">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <!-- Botón explícito para volver a la sección de toma de fotografía -->
+                    <Button Classes="btn-nav" Content="📷 Volver a Captura" Click="BtnVolverCaptura_Click" 
+                            Height="32" Padding="12,0" VerticalContentAlignment="Center"/>
+                    <TextBlock Text="Visión Artificial | Preprocesamiento &amp; Algoritmos" Foreground="#FFFFFF" 
+                               FontWeight="Bold" FontSize="15" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock x:Name="TxtStatus" Text="Estado: Listo" Foreground="#60A5FA" FontSize="12" 
+                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
+        <!-- LAYOUT 50/50 / PREDOMINIO DE IMAGEN: 
+             Columna 0: Imagen grande preponderante (*). 
+             Columna 1: Panel de controles (380 a 440px o 50/50 en pantallas anchas). -->
+        <Grid Grid.Row="1" ColumnDefinitions="*, 420" Margin="16">
+            
+            <!-- COLUMNA IZQUIERDA: IMAGEN PREPONDERANTE (FOTO TOMADA / ACTUALIZA EN TIEMPO REAL) -->
+            <Border Grid.Column="0" Background="#1C2541" CornerRadius="14" Padding="16" Margin="0,0,14,0" 
+                    BoxShadow="0 6 20 0 #20000000">
+                <Grid RowDefinitions="Auto, *, Auto">
+                    <!-- Cabecera con título y botón Reset -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*, Auto, Auto" Margin="0,0,0,10">
+                        <TextBlock Grid.Column="0" Text="Foto tomada" Foreground="#FFFFFF" FontWeight="Bold" FontSize="16" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="Actualiza en tiempo real." Foreground="#34D399" FontSize="12" 
+                                   FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <Button Grid.Column="2" Classes="btn-reset" Content="Resetear Foto" Click="BtnReset_Click" 
+                                Height="28" Padding="10,0" FontSize="11" VerticalContentAlignment="Center"/>
+                    </Grid>
+
+                    <!-- Visor de Imagen preponderante: Crece llenando todo el alto y ancho disponible -->
+                    <Border Grid.Row="1" Background="#050814" CornerRadius="10" ClipToBounds="True" BorderBrush="#3A86FF" BorderThickness="1.5">
+                        <Image x:Name="ImgDisplay" Stretch="Uniform"/>
+                    </Border>
+
+                    <!-- Historial del pipeline de filtros aplicados -->
+                    <Border Grid.Row="2" Background="#0B132B" CornerRadius="6" Padding="10,6" Margin="0,10,0,0">
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <TextBlock x:Name="TxtHistorialFiltros" Text="Pipeline: Foto original" Foreground="#94A3B8" 
+                                       FontSize="11" TextWrapping="NoWrap"/>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- COLUMNA DERECHA: CONTROLES DE PREPROCESAMIENTO Y ALGORITMOS -->
+            <Border Grid.Column="1" Background="#1C2541" CornerRadius="14" Padding="16" BoxShadow="0 6 20 0 #20000000">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="14">
+                        
+                        <!-- 1. SECCIÓN: PreProcess -->
+                        <Border Background="#0B132B" CornerRadius="10" Padding="12" BorderBrush="#334155" BorderThickness="1">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="PreProcess" Foreground="#F59E0B" FontWeight="Bold" FontSize="15"/>
+
+                                <!-- FILTRO 1: BLUR + [BTN] Kernel -->
+                                <Grid ColumnDefinitions="*, 60">
+                                    <ComboBox x:Name="CmbBlur" Grid.Column="0" HorizontalAlignment="Stretch" Height="38"
+                                              Background="#1C2541" Foreground="#FFFFFF" BorderBrush="#3A86FF"
+                                              PlaceholderText="Seleccionar Blur / Suavizado"
+                                              SelectionChanged="CmbBlur_SelectionChanged">
+                                        <ComboBoxItem Content="Blur"/>
+                                        <ComboBoxItem Content="GaussBlur"/>
+                                        <ComboBoxItem Content="Filter2D"/>
+                                    </ComboBox>
+                                    <Button x:Name="BtnKernelBlur" Grid.Column="1" Classes="btn-btn" Content="BTN" Click="BtnKernel_Click"
+                                            Height="38" Margin="8,0,0,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+                                </Grid>
+
+                                <!-- FILTRO 2: SOBEL / BORDES + [BTN] Kernel -->
+                                <Grid ColumnDefinitions="*, 60">
+                                    <ComboBox x:Name="CmbBordes" Grid.Column="0" HorizontalAlignment="Stretch" Height="38"
+                                              Background="#1C2541" Foreground="#FFFFFF" BorderBrush="#3A86FF"
+                                              PlaceholderText="Seleccionar Gradiente / Bordes"
+                                              SelectionChanged="CmbBordes_SelectionChanged">
+                                        <ComboBoxItem Content="Sobel"/>
+                                        <ComboBoxItem Content="Laplacian"/>
+                                        <ComboBoxItem Content="Canny"/>
+                                        <ComboBoxItem Content="Substract"/>
+                                    </ComboBox>
+                                    <Button x:Name="BtnKernelBordes" Grid.Column="1" Classes="btn-btn" Content="BTN" Click="BtnKernel_Click"
+                                            Height="38" Margin="8,0,0,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+                                </Grid>
+
+                                <!-- FILTRO 3: BINARY + [BTN] Morphology -->
+                                <Grid ColumnDefinitions="*, 60">
+                                    <ComboBox x:Name="CmbBinary" Grid.Column="0" HorizontalAlignment="Stretch" Height="38"
+                                              Background="#1C2541" Foreground="#FFFFFF" BorderBrush="#3A86FF"
+                                              PlaceholderText="Seleccionar Binarización"
+                                              SelectionChanged="CmbBinary_SelectionChanged">
+                                        <ComboBoxItem Content="Binary (Binarizar)"/>
+                                    </ComboBox>
+                                    <Button x:Name="BtnMorphology" Grid.Column="1" Classes="btn-btn" Content="BTN" Click="BtnMorphology_Click"
+                                            Height="38" Margin="8,0,0,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                            IsEnabled="False"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 2. SECCIÓN: Algoritmos -->
+                        <Border Background="#0B132B" CornerRadius="10" Padding="12" BorderBrush="#334155" BorderThickness="1">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Algoritmos" Foreground="#F59E0B" FontWeight="Bold" FontSize="15"/>
+
+                                <ComboBox x:Name="CmbAlgoritmos" HorizontalAlignment="Stretch" Height="38"
+                                          Background="#1C2541" Foreground="#FFFFFF" BorderBrush="#10B981"
+                                          PlaceholderText="Seleccionar Algoritmo de Análisis"
+                                          SelectionChanged="CmbAlgoritmos_SelectionChanged">
+                                    <ComboBoxItem Content="Blobs"/>
+                                    <ComboBoxItem Content="Bordes"/>
+                                    <ComboBoxItem Content="OCR"/>
+                                    <ComboBoxItem Content="QR"/>
+                                </ComboBox>
+
+                                <Border Background="#1C2541" CornerRadius="8" Padding="10" BorderBrush="#334155" BorderThickness="1">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="Resultado del Algoritmo:" Foreground="#94A3B8" FontSize="11" FontWeight="Bold"/>
+                                        <TextBlock x:Name="TxtResultadoAlgoritmo" Text="Sin algoritmo aplicado" Foreground="#38BDF8" FontSize="13" 
+                                                   FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 3. ACCIONES FINALES: Guardar SQL y Consultar -->
+                        <Grid ColumnDefinitions="*, *">
+                            <Button x:Name="BtnGuardarSQL" Grid.Column="0" Classes="btn-success" Content="Guardar SQL" Click="BtnGuardarSQL_Click"
+                                    Height="42" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                    Margin="0,0,6,0"/>
+
+                            <Button x:Name="BtnConsultar" Grid.Column="1" Classes="btn-primary" Content="Consultar" Click="BtnConsultar_Click"
+                                    Height="42" Background="#334155" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                    Margin="6,0,0,0"/>
+                        </Grid>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Barra Inferior de Estado -->
+        <Border Grid.Row="2" Background="#0F172A" Padding="8">
+            <TextBlock Text="Ventana 3: Preprocesamiento y Algoritmos — Examen Visión Artificial 2do Parcial" 
+                       Foreground="#64748B" FontSize="11" HorizontalAlignment="Center"/>
+        </Border>
+    </Grid>
+</UserControl>

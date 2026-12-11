@@ -1,0 +1,203 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="frontend.Views.FormLogin"
+             Background="#0B132B">
+
+    <UserControl.Styles>
+        <!-- Estilos para botones principales con hover contrastado -->
+        <Style Selector="Button.btn-primary">
+            <Setter Property="Background" Value="#3A86FF"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.btn-primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1D4ED8"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+
+        <!-- Botón secundario/outline para Registro -->
+        <Style Selector="Button.btn-secondary">
+            <Setter Property="Background" Value="#1C2541"/>
+            <Setter Property="Foreground" Value="#60A5FA"/>
+            <Setter Property="BorderBrush" Value="#3B82F6"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.btn-secondary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3B82F6"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+
+        <!-- Botón éxito (Guardar / ON) -->
+        <Style Selector="Button.btn-success">
+            <Setter Property="Background" Value="#10B981"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.btn-success:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#059669"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+
+        <!-- Botón peligro (OFF) -->
+        <Style Selector="Button.btn-danger">
+            <Setter Property="Background" Value="#EF4444"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.btn-danger:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#DC2626"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+
+        <!-- Botón de texto/regreso -->
+        <Style Selector="Button.btn-link">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.btn-link:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1C2541"/>
+            <Setter Property="Foreground" Value="#F8FAFC"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto, *">
+        <!-- Barra de Encabezado Superior -->
+        <Border Grid.Row="0" Background="#1C2541" Padding="20,14" BoxShadow="0 2 10 0 #20000000">
+            <DockPanel>
+                <TextBlock Text="Visión Artificial | Examen 2do Parcial" 
+                           Foreground="#FFFFFF" FontWeight="Bold" FontSize="16" VerticalAlignment="Center"/>
+                <TextBlock Text="Módulo 1: Login &amp; Registro" 
+                           Foreground="#94A3B8" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Contenedor de una sola columna con diseño tipo Flex (WrapPanel/StackPanel centrado) -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel HorizontalAlignment="Center" Width="480" Margin="20,30,20,40" Spacing="24">
+                <Border Background="#1C2541" CornerRadius="14" Padding="24" BoxShadow="0 8 24 0 #30000000">
+                    <StackPanel Spacing="14">
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="Máscara" FontSize="18" FontWeight="Bold" Foreground="#FFFFFF"/>
+                            <TextBlock Text="Teselación y malla de puntos faciales" FontSize="12" Foreground="#94A3B8"/>
+                        </StackPanel>
+
+                        <!-- Visor de Video de la Cámara -->
+                        <Border Background="#0B132B" CornerRadius="10" ClipToBounds="True" Height="260" BorderBrush="#3A86FF" BorderThickness="1">
+                            <Panel>
+                                <Image x:Name="CameraStreamImage" Stretch="Uniform"/>
+                                <StackPanel x:Name="CameraPlaceholder" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6">
+                                    <TextBlock Text="[ CÁMARA APAGADA ]" Foreground="#64748B" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Presione ON para iniciar la máscara facial" Foreground="#475569" FontSize="12" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Panel>
+                        </Border>
+
+                        <!-- Botones de Control ON y OFF -->
+                        <Grid ColumnDefinitions="*, *" Margin="0,4,0,0">
+                            <Button x:Name="BtnMaskON" Grid.Column="0" Classes="btn-success" Content="ON" Click="BtnMaskON_Click"
+                                    Height="40" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" 
+                                    VerticalContentAlignment="Center" Margin="0,0,6,0"/>
+
+                            <Button x:Name="BtnMaskOFF" Grid.Column="1" Classes="btn-danger" Content="OFF" Click="BtnMaskOFF_Click"
+                                    Height="40" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" 
+                                    VerticalContentAlignment="Center" Margin="6,0,0,0" IsEnabled="False"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- ACCESO Y REGISTRO -->
+                <Border Background="#1C2541" CornerRadius="14" Padding="28" BoxShadow="0 8 24 0 #30000000">
+                    <Panel>
+                        <!-- Formulario de Login -->
+                        <StackPanel x:Name="LoginPanel" Spacing="14">
+                            <TextBlock Text="Iniciar Sesión" FontSize="22" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Ingrese sus credenciales de acceso" FontSize="13" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,-6,0,10"/>
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Usuario:" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="13"/>
+                                <TextBox x:Name="TxtUser" PlaceholderText="Nombre de usuario" Height="42" 
+                                         Background="#0B132B" Foreground="#FFFFFF" BorderBrush="#3A86FF"
+                                         CornerRadius="8" VerticalContentAlignment="Center"/>
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Contraseña:" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="13"/>
+                                <TextBox x:Name="TxtPass" PlaceholderText="••••••••" PasswordChar="•" Height="42" 
+                                         Background="#0B132B" Foreground="#FFFFFF" BorderBrush="#3A86FF"
+                                         CornerRadius="8" VerticalContentAlignment="Center"/>
+                            </StackPanel>
+
+                            <TextBlock x:Name="TxtLoginStatus" Text="" Foreground="#F87171" FontSize="12" TextWrapping="Wrap" HorizontalAlignment="Center"/>
+
+                            <!-- Botón LOGIN -->
+                            <Button x:Name="BtnLogin" Classes="btn-primary" Content="Iniciar Sesión" Click="BtnLogin_Click" 
+                                    Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" 
+                                    VerticalContentAlignment="Center" Margin="0,10,0,0"/>
+
+                            <!-- Botón REGISTRO (Botón tal cual con diseño interactivo) -->
+                            <Button x:Name="BtnReg" Classes="btn-secondary" Content="Registrar Nuevo Usuario" Click="BtnShowReg_Click" 
+                                    Height="42" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" 
+                                    VerticalContentAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- Formulario de Registro (Modal / Panel Dinámico) -->
+                        <StackPanel x:Name="RegisterPanel" IsVisible="False" Spacing="10">
+                            <TextBlock Text="Nuevo Registro" FontSize="20" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Complete los datos para proceder con el registro" FontSize="12" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,-4,0,6"/>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Nombre:" Foreground="#E2E8F0" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBox x:Name="RegNombre" Height="36" Background="#0B132B" Foreground="#FFFFFF" BorderBrush="#3A86FF" CornerRadius="8" VerticalContentAlignment="Center"/>
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Apellido Paterno:" Foreground="#E2E8F0" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBox x:Name="RegApellidoPaterno" Height="36" Background="#0B132B" Foreground="#FFFFFF" BorderBrush="#3A86FF" CornerRadius="8" VerticalContentAlignment="Center"/>
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Apellido Materno:" Foreground="#E2E8F0" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBox x:Name="RegApellidoMaterno" Height="36" Background="#0B132B" Foreground="#FFFFFF" BorderBrush="#3A86FF" CornerRadius="8" VerticalContentAlignment="Center"/>
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Correo:" Foreground="#E2E8F0" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBox x:Name="RegCorreo" Height="36" Background="#0B132B" Foreground="#FFFFFF" BorderBrush="#3A86FF" CornerRadius="8" VerticalContentAlignment="Center"/>
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Usuario:" Foreground="#E2E8F0" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBox x:Name="RegUsuario" Height="36" Background="#0B132B" Foreground="#FFFFFF" BorderBrush="#3A86FF" CornerRadius="8" VerticalContentAlignment="Center"/>
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Contraseña:" Foreground="#E2E8F0" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBox x:Name="RegPassword" PasswordChar="•" Height="36" Background="#0B132B" Foreground="#FFFFFF" BorderBrush="#3A86FF" CornerRadius="8" VerticalContentAlignment="Center"/>
+                            </StackPanel>
+
+                            <TextBlock x:Name="TxtRegisterStatus" Text="" Foreground="#F87171" FontSize="12" TextWrapping="Wrap" HorizontalAlignment="Center"/>
+
+                            <Button Classes="btn-success" Content="Registrarse" Click="BtnSaveRegister_Click" 
+                                    Height="40" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" 
+                                    VerticalContentAlignment="Center" Margin="0,6,0,0"/>
+
+                            <Button Classes="btn-link" Content="← Volver al Login" Click="BtnBackToLogin_Click" 
+                                    Height="36" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" 
+                                    VerticalContentAlignment="Center"/>
+                        </StackPanel>
+                    </Panel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

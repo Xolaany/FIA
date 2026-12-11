@@ -1,0 +1,128 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:frontend.Models"
+             x:Class="frontend.Views.FormConsulta"
+             Background="#0B132B">
+
+    <UserControl.Styles>
+        <Style Selector="Button.btn-primary">
+            <Setter Property="Background" Value="#3A86FF"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.btn-primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1D4ED8"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Margin" Value="0,2"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3A86FF"/>
+        </Style>
+        <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#253860"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto, *, Auto">
+        <!-- Barra de Encabezado Superior -->
+        <Border Grid.Row="0" Background="#1C2541" Padding="20,12" BoxShadow="0 2 10 0 #20000000">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="Visión Artificial | Consulta de Registros SQL" Foreground="#FFFFFF" FontWeight="Bold" FontSize="16"/>
+                    <Button Content="← Volver a Preprocesamiento" Click="BtnVolver_Click" Background="Transparent" Foreground="#94A3B8" Cursor="Hand" Margin="10,0,0,0"/>
+                </StackPanel>
+                <Button Content="🔄 Actualizar Lista" Click="BtnRefrescar_Click" Background="#0F172A" Foreground="#38BDF8" 
+                        FontWeight="SemiBold" CornerRadius="6" HorizontalAlignment="Right" VerticalAlignment="Center" Cursor="Hand"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Contenedor Principal: Lista de Registros (Izquierda) + Detalle de Imagen y Contenido (Derecha) -->
+        <Grid Grid.Row="1" ColumnDefinitions="320, *" Margin="16">
+            
+            <!-- PANEL IZQUIERDO: LISTA DE REGISTROS (R1, R2, R3, etc.) -->
+            <Border Grid.Column="0" Background="#1C2541" CornerRadius="12" Padding="14" Margin="0,0,14,0">
+                <Grid RowDefinitions="Auto, *">
+                    <TextBlock Grid.Row="0" Text="Registros Almacenados" Foreground="#FFFFFF" FontWeight="Bold" FontSize="15" Margin="0,0,0,10"/>
+                    
+                    <Border Grid.Row="1" Background="#0B132B" CornerRadius="8" Padding="6" BorderBrush="#334155" BorderThickness="1">
+                        <Panel>
+                            <!-- ListBox con plantilla para los registros R1, R2... -->
+                            <ListBox x:Name="ListRegistros" Background="Transparent" SelectionChanged="ListRegistros_SelectionChanged">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:RegistroProcesamientoDTO">
+                                        <Border Background="#1C2541" CornerRadius="6" Padding="10,8" Margin="0,2">
+                                            <Grid ColumnDefinitions="Auto, *">
+                                                <!-- Badge con R1, R2... -->
+                                                <Border Grid.Column="0" Background="#3A86FF" CornerRadius="6" Padding="8,4" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding CodigoRegistro}" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14"/>
+                                                </Border>
+                                                
+                                                <!-- Info secundaria -->
+                                                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="2">
+                                                    <TextBlock Text="{Binding DetalleResumen}" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="12"/>
+                                                    <TextBlock Text="{Binding ContenidoResultado}" Foreground="#94A3B8" FontSize="11" 
+                                                               TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <!-- Placeholder si no hay registros -->
+                            <TextBlock x:Name="TxtSinRegistros" Text="No se encontraron registros en SQL" 
+                                       Foreground="#64748B" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       IsVisible="False"/>
+                        </Panel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- PANEL DERECHO: DETALLE DE REGISTRO SELECCIONADO (Img Process + Cont. de la Img) -->
+            <Border Grid.Column="1" Background="#1C2541" CornerRadius="12" Padding="16">
+                <Grid RowDefinitions="Auto, *, Auto">
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <TextBlock x:Name="TxtTituloRegistro" Text="Detalle de Imagen Procesada (Img Process)" 
+                                   Foreground="#FFFFFF" FontWeight="Bold" FontSize="15"/>
+                        <TextBlock x:Name="TxtInfoFiltro" Text="" Foreground="#38BDF8" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </DockPanel>
+
+                    <!-- Visor de la Imagen Procesada recuperada de SQL -->
+                    <Border Grid.Row="1" Background="#0B132B" CornerRadius="10" ClipToBounds="True" BorderBrush="#3A86FF" BorderThickness="1.5">
+                        <Panel>
+                            <Image x:Name="ImgProcesadaGuardada" Stretch="Uniform"/>
+                            <StackPanel x:Name="PlaceholderDetalle" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6">
+                                <TextBlock Text="[ SELECCIONE UN REGISTRO ]" Foreground="#64748B" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Haga clic en un registro de la lista (R1, R2...) para ver su imagen final" 
+                                           Foreground="#475569" FontSize="12" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Panel>
+                    </Border>
+
+                    <!-- Contenedor del Dato Obtenido por el Algoritmo (Cont. de la Img) -->
+                    <Border Grid.Row="2" Background="#0B132B" CornerRadius="8" Padding="14" Margin="0,14,0,0" BorderBrush="#334155" BorderThickness="1">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Cont. de la Img (Dato Obtenido):" Foreground="#F59E0B" FontWeight="Bold" FontSize="13"/>
+                            <TextBlock x:Name="TxtContenidoResultado" Text="Seleccione un registro para consultar el resultado" 
+                                       Foreground="#FFFFFF" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Barra Inferior de Estado -->
+        <Border Grid.Row="2" Background="#0F172A" Padding="10">
+            <TextBlock x:Name="TxtStatus" Text="Ventana 4: Consulta de Registros — Examen Visión Artificial 2do Parcial" 
+                       Foreground="#64748B" FontSize="12" HorizontalAlignment="Center"/>
+        </Border>
+    </Grid>
+</UserControl>
+

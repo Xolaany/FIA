@@ -84,7 +84,6 @@ namespace frontend.Views
 
                 while (!token.IsCancellationRequested && (bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length, token)) > 0)
                 {
-                    // Agregar los nuevos bytes leídos a la lista
                     for (int i = 0; i < bytesRead; i++)
                     {
                         rawData.Add(buffer[i]);
@@ -92,7 +91,6 @@ namespace frontend.Views
 
                     byte[] data = rawData.ToArray();
 
-                    // Buscar marcador de inicio (0xFF, 0xD8) y fin (0xFF, 0xD9) de JPEG
                     int start = FindJpegHeader(data, 0);
                     int end = FindJpegFooter(data, start);
 

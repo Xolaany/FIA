@@ -7,7 +7,6 @@
         Background="#0F172A">
 
     <Grid RowDefinitions="Auto, *">
-        <!-- Encabezado -->
         <Border Grid.Row="0" Background="#1E293B" Padding="15">
             <DockPanel>
                 <TextBlock Text="Capas de Color (Primarias y Secundarias)" 
@@ -17,7 +16,6 @@
             </DockPanel>
         </Border>
 
-        <!-- Cuadrícula de Capas -->
         <ScrollViewer Grid.Row="1" Padding="15">
             <UniformGrid Columns="3" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                 

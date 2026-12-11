@@ -1,0 +1,39 @@
+# --- Entornos Virtuales y Caché de Python ---
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# --- Compilación y Caché de C# / .NET ---
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+*.dll
+*.exe
+*.pdb
+
+# --- Imágenes (Solo ignora pruebas/capturas, conserva recursos de la UI) ---
+*.jpg
+*.png
+!**/Assets/**/*.png
+!**/Assets/**/*.jpg
+!**/Resources/**/*.png
+!**/Resources/**/*.jpg
+
+# --- Secretos, Logs y Bases de Datos Locales ---
+.env
+*.log
+*.sqlite
+*.db
+
+# --- IDEs y Sistema Operativo ---
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -4,7 +4,6 @@
              Background="#F1F5F9">
 
     <Grid RowDefinitions="Auto, *, Auto">
-        <!-- Banner Superior -->
         <Border Grid.Row="0" Background="#0C3B7C" Padding="15">
             <DockPanel>
                 <TextBlock Text="UPQ | Control de Cámara y Captura" Foreground="White" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
@@ -12,9 +11,8 @@
             </DockPanel>
         </Border>
 
-        <!-- Contenido Principal -->
         <Grid Grid.Row="1" ColumnDefinitions="*, 280" Margin="15">
-            <!-- Área de Visualización de Imagen -->
+            
             <Border Grid.Column="0" Background="#1E293B" CornerRadius="8" Margin="0,0,15,0" ClipToBounds="True">
                 <Panel>
                     <Image x:Name="PictureBox" Stretch="Uniform"/>
@@ -23,7 +21,6 @@
                 </Panel>
             </Border>
 
-            <!-- Botones de Control -->
             <Border Grid.Column="1" Background="White" CornerRadius="8" Padding="15" BoxShadow="0 2 8 0 #10000000">
                 <StackPanel Spacing="12">
                     <TextBlock Text="Opciones de Captura" FontWeight="Bold" FontSize="15" Foreground="#334155"/>

@@ -1,0 +1,548 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+
+\usepackage[
+    a4paper,
+    left=2.5cm,
+    right=2.5cm,
+    top=2.5cm,
+    bottom=2.5cm
+]{geometry}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\usepackage{hyperref}
+\usepackage{bookmark}
+
+\graphicspath{{./}{./imagenes/}}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black,
+    pdftitle={Reporte Examen Segundo Parcial},
+    pdfauthor={García Juárez Antonio}
+}
+
+\begin{document}
+
+\begin{titlepage}
+
+    \centering
+
+    \vspace*{1.0cm}
+
+    {\Large\textbf{Universidad Politécnica de Querétaro}\par}
+
+    \vspace{1.5cm}
+
+    {\Huge\textbf{Reporte de Visión por Computadora}\par}
+
+    \vspace{0.8cm}
+
+    {\Large\textbf{Examen del Segundo Parcial}\par}
+
+    \vspace{1.5cm}
+
+    \includegraphics[width=0.45\linewidth]{lo_upq.png}
+
+    \vspace{2.5cm}
+
+    \begin{flushleft}
+        \large
+        \textbf{Alumno:}\\[0.2cm]
+        García Juárez Antonio
+
+        \vspace{1.0cm}
+
+        \textbf{Docente:}\\[0.2cm]
+        Jesús Rodrigo De Mateo González
+    \end{flushleft}
+
+    \vfill
+
+    {\large \today\par}
+
+\end{titlepage}
+
+\tableofcontents
+
+\newpage
+
+\section{Introducción}
+
+Se desarrolló un sistema de visión artificial estructurado en cuatro ventanas e integrado con una base de datos en PostgreSQL. El objetivo del proyecto consistió en implementar un flujo completo de trabajo en el que, desde una interfaz de escritorio en C\#, se pudiera realizar el inicio de sesión, capturar una fotografía en tiempo real mediante la cámara de un teléfono celular conectado por cable USB, preprocesar la imagen aplicando una secuencia acumulativa de filtros espaciales y morfológicos en Python, ejecutar una serie de algoritmos sobre la imagen resultante, así como consultar posteriormente los registros almacenados.
+
+A diferencia de las pruebas con imágenes estáticas descargadas de internet, el trabajo con fotografías capturadas en el momento implicó tratar directamente con el ruido del sensor, los reflejos de iluminación y las variaciones de tono sobre la superficie de trabajo.
+
+\section{Desarrollo paso a paso del sistema}
+
+El proyecto se dividió en tres capas: la base de datos relacional en PostgreSQL, el servidor backend en Python con FastAPI (encargado del procesamiento con OpenCV, MediaPipe y EasyOCR) y el cliente de escritorio en C\#.
+
+\subsection{Paso 1: Diseño y creación de la base de datos en PostgreSQL}
+
+En primer lugar se elaboró el script \texttt{BDFIA2.sql} para la base de datos \texttt{vision\_artificial\_2}. Se diseñaron tres tablas principales:
+
+\begin{enumerate}
+    \item \textbf{Tabla \texttt{usuarios}:} Para el almacenaje de los usuarios se definieron los atributos en \texttt{nombre}, \texttt{apellido\_paterno}, \texttt{apellido\_materno}, \texttt{correo}, \texttt{username} y \texttt{password\_hash}.
+    \item \textbf{Tabla \texttt{imagenes\_capturadas}:} Se destinó al guardado de cada fotografía original en formato RAW(Crudo).
+    \item \textbf{Tabla \texttt{registros\_procesamiento}:} Almacena el resultado final cada vez que se ejecuta un algoritmo de análisis. Mantiene llaves foráneas hacia el usuario y hacia la imagen original, registrando la cadena de filtros aplicados, el algoritmo seleccionado, el resultado textual o numérico obtenido, la imagen procesada en \texttt{BYTEA} y su matriz resultante en \texttt{JSONB}.
+\end{enumerate}
+
+En el archivo \texttt{bd.py} se programó la capa de acceso a datos empleando la librería \texttt{psycopg}. Para el resguardo en base de datos, cada imagen (tanto la original en \texttt{imagenes\_capturadas} como la procesada en \texttt{registros\_procesamiento}) se convierte del espacio BGR a RGB y se transforma íntegramente mediante \texttt{img\_rgb.tolist()} para almacenar el tensor tridimensional completo de píxeles ($\text{alto} \times \text{ancho} \times 3$) dentro de la columna \texttt{JSONB}, conservando simultáneamente el archivo binario PNG dentro de la columna \texttt{BYTEA}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{BdImg.png}
+    \caption{Funciones de conexión en \texttt{bd.py}.}
+    \label{fig:paso1-bd}
+\end{figure}
+
+\subsection{Paso 2: Construcción del Backend y adaptación de los algoritmos}
+
+Se implementó el servidor en Python (\texttt{main.py} y \texttt{API.py}) utilizando FastAPI para comunicar la interfaz de C\# con las funciones de visión artificial. Se tomaron como base los scripts de clase correspondientes a filtros Pasa-Baja, Pasa-Alta, Binarización, malla facial, componentes conectados (\textit{blobs}), contornos, reconocimiento óptico de caracteres (\textit{OCR}) y lectura de códigos \textit{QR}, adaptándolos bajo la siguiente lógica:
+
+Para integrarlos en una arquitectura cliente-servidor, se modificó el flujo de modo que las funciones reciban los bytes de la imagen por HTTP, reconstruyan el arreglo con \texttt{np.frombuffer()} y lo decodifiquen en memoria con \texttt{cv2.imdecode()}. Una vez aplicada la operación matricial, la imagen se codifica nuevamente a formato PNG con \texttt{cv2.imencode()} y se devuelve en Base64 al frontend.
+
+Segundo, se parametrizaron todas las funciones para recibir dinámicamente el tamaño de kernel, el umbral y las iteraciones desde la interfaz, añadiendo una validación en Python que garantiza que cualquier tamaño de kernel recibido sea impar ($k = k + 1$ si $k \bmod 2 = 0$). Asimismo, para el algoritmo de OCR con \texttt{easyocr}, se implementó una instancia única en memoria (\texttt{get\_ocr\_reader}) con soporte de GPU para evitar recargar el modelo neuronal en cada petición.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{flujoInOut.png}
+    \includegraphics[width=0.85\linewidth]{OCR.png}
+    \includegraphics[width=0.85\linewidth]{filtros.png}
+    \caption{Endpoints en \texttt{API.py} y funciones de procesamiento en \texttt{vision\_pipeline.py}.}
+    \label{fig:paso2-backend}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\linewidth]{Algoritmos.png}
+    \caption{Algoritmos}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Paso 3: Ventana 1 -- Inicio de Sesión, Registro y Máscara Facial}
+
+El login se construyo con una disposición vertical centrada. En la sección superior se ubicó el contenedor de la \textbf{Máscara} facial junto con los botones de control \texttt{ON} y \texttt{OFF}. Al activar el botón \texttt{ON}, la interfaz consume el flujo de video del endpoint \texttt{/api/video-mask} programado en \texttt{face\_mesh.py}, el cual inicializa la cámara de la computadora (\texttt{cv2.VideoCapture(0)}) dibujando en tiempo real la malla de teselación. Al presionar \texttt{OFF} o avanzar de ventana, la transmisión se detiene para liberar la cámara.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{face-mesh.png}
+    \caption{face-mesh.py}
+    \label{fig:placeholder}
+\end{figure}
+
+En la sección inferior se colocó el contenedor de \textbf{Iniciar Sesión}, donde se ingresan las credenciales de usuario y contraseña conectadas al endpoint \texttt{/api/login}. Debajo se incluyó el botón \textbf{Registrar Nuevo Usuario}, el cual alterna ese mismo panel inferior hacia el formulario de registro para capturar los datos (nombre, apellido paterno, apellido materno, correo, usuario y contraseña) y concluir el registro.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{login.png}
+    \caption{Ventana 1: UI - Login.}
+    \label{fig:paso3-login}
+\end{figure}
+
+\subsection{Paso 4: Ventana 2 -- Captura de imagen con camara externa}
+
+Una vez autenticado el usuario, el sistema pasa a la ventana de captura. Para mantener una transmisión estable, se conectó el teléfono celular por cable USB.
+
+En esta vista se colocó del lado izquierdo el visor principal \textbf{CAM Celular (En Vivo)} conectado al stream \texttt{/video/}, y del lado derecho el panel \textbf{Opciones de Captura} con los controles \texttt{ON}, \texttt{OFF}, \textbf{Tomar Foto} y \textbf{Preprocesamiento}. Al presionar \textbf{Tomar Foto}, se congela el fotograma capturado en pantalla, se guarda localmente y se envía al endpoint \texttt{/api/guardar-imagen-original} para almacenarlo en la tabla \texttt{imagenes\_capturadas} de PostgreSQL, habilitando el botón para avanzar al preprocesamiento o la opción de \textbf{Tomar Otra Foto} en caso de requerir repetir la captura.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{CapturaUI.png}
+    \caption{Ventana 2: Captura de fotografía utilizando el celular conectado por USB.}
+    \label{fig:paso4-captura}
+\end{figure}
+
+\subsection{Paso 5: Ventana 3 -- Preprocesamiento acumulativo, modales y algoritmos}
+
+En la tercera ventana se diseñó una distribución de dos columnas. Del lado izquierdo predomina el visor de la \textbf{Foto tomada} junto con el botón \textbf{Resetear Foto} (para restaurar la imagen original) y la barra inferior que muestra el historial de filtros aplicados; del lado derecho se agruparon las secciones \textbf{PreProcess}, \textbf{Algoritmos} y los botones \textbf{Guardar SQL} y \textbf{Consultar}.
+
+En la sección \textbf{PreProcess} se organizaron los 8 filtros en tres listas desplegables acompañadas por su respectivo botón \textbf{BTN}: suavizado (\texttt{Blur}, \texttt{GaussBlur}, \texttt{Filter2D}), gradientes/bordes (\texttt{Sobel}, \texttt{Laplacian}, \texttt{Canny}, \texttt{Substract}) y binarización (\texttt{Binary}). Cada filtro se aplica de forma acumulativa sobre el resultado anterior a través del endpoint \texttt{/api/preprocesar}, apoyándose en dos ventanas emergentes:
+\begin{itemize}
+    \item \textbf{Selector de Kernel:} Disponible para los primeros 7 filtros. Mediante los botones \texttt{<} y \texttt{>} permite elegir únicamente dimensiones impares ($1\times1, 3\times3, 5\times5, \dots$), aplicando el filtro hasta presionar el botón \textbf{Aplicar}.
+    \item \textbf{Modal de Morfología:} Accesible desde el botón \texttt{BTN} de \texttt{Binary}. Permite ajustar con botones \texttt{<} y \texttt{>} el \texttt{Umbral} ($0$ a $255$), el tamaño del \texttt{Kernel} morfológico impar y las iteraciones de \texttt{Erode} y \texttt{Dilate}.
+\end{itemize}
+
+Debajo de los filtros, en la sección \textbf{Algoritmos}, se dispuso el selector para ejecutar \texttt{Blobs}, \texttt{Bordes}, \texttt{OCR} o \texttt{QR} mediante el endpoint \texttt{/api/ejecutar-algoritmo}, actualizando el visor con las detecciones trazadas y mostrando el dato obtenido. Al presionar \textbf{Guardar SQL}, se envía la información al endpoint \texttt{/api/guardar-sql} para su registro en PostgreSQL.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{ProcedimientoUI.png}
+    \caption{Ventana 3: Aplicación acumulativa de filtros, modales de kernel/morfología y ejecución de algoritmos.}
+    \label{fig:paso5-procesamiento}
+\end{figure}
+
+\subsection{Paso 6: Ventana 4 -- Consulta de registros (R1, R2, R3...)}
+
+Por último, desde el botón \textbf{Consultar} se accede a la cuarta ventana, la cual cuenta en la parte superior con los botones para regresar a preprocesamiento y actualizar la lista. Del lado izquierdo se muestra el panel \textbf{Registros Almacenados}, que consulta el endpoint \texttt{/api/consultar-registros} y enlista cada resultado guardado como \textbf{R1, R2, R3}, etc. Al seleccionar un registro, en el panel derecho se descarga la imagen final desde la base de datos para mostrarla en \textbf{Img Process}, mientras que en el recuadro inferior \textbf{Cont. de la Img} se presenta el conteo o texto obtenido por el algoritmo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{ConsultaUI.png}
+    \caption{Ventana 4: Consulta de registros almacenados en la base de datos.}
+    \label{fig:paso6-consulta}
+\end{figure}
+
+\newpage
+
+\section{Desarrollo paso a paso de las ecuaciones utilizadas}
+
+Con el fin de ejemplificar numéricamente cómo opera cada transformación sobre los píxeles, se propone la siguiente submatriz de prueba $A$ de $3\times3$ en escala de grises, centrada en el píxel objetivo $A(i, j) = 60$, donde a la izquierda se tienen niveles oscuros ($40, 50$) y a la derecha niveles claros ($200, 210, 220$):
+
+\begin{equation}
+A = 
+\begin{bmatrix}
+A(i-1, j-1) & A(i-1, j) & A(i-1, j+1) \\
+A(i, j-1)   & A(i, j)   & A(i, j+1) \\
+A(i+1, j-1) & A(i+1, j) & A(i+1, j+1)
+\end{bmatrix}
+=
+\begin{bmatrix}
+40  & 50  & 200 \\
+40  & 60  & 210 \\
+50  & 60  & 220
+\end{bmatrix}
+\label{eq:matriz-base}
+\end{equation}
+
+\subsection{Convolución Espacial Discreta 2D}
+
+Los filtros espaciales basados en una máscara cuadrada e impar $H$ de dimensiones $(2k+1)\times(2k+1)$ operan realizando un barrido sobre la imagen, multiplicando cada coeficiente del kernel por el píxel vecino que coincide con su posición y sumando los productos. Para una máscara de $3\times3$:
+
+\begin{equation}
+\begin{aligned}
+B(i, j) &= \sum_{u=-1}^{1} \sum_{v=-1}^{1} H(u+1, v+1) \cdot A(i+u, j+v) \\
+        &= H_{0,0}A_{i-1,j-1} + H_{0,1}A_{i-1,j} + H_{0,2}A_{i-1,j+1} \\
+        &\quad + H_{1,0}A_{i,j-1} + H_{1,1}A_{i,j} + H_{1,2}A_{i,j+1} \\
+        &\quad + H_{2,0}A_{i+1,j-1} + H_{2,1}A_{i+1,j} + H_{2,2}A_{i+1,j+1}
+\end{aligned}
+\end{equation}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{foto_ec_convolucion.jpg}
+    \caption{Fotografía de la ecuación general de convolución discreta $3\times3$.}
+    \label{fig:ec-convolucion}
+\end{figure}
+
+% ---------------------------------------------------------
+% 3.3 FILTRO BLUR Y FILTER2D
+% ---------------------------------------------------------
+
+\subsection{Filtro Blur y Filter2D (Promedio Aritmético Normalizado)}
+
+Tanto en el filtro \texttt{Blur} como en la implementación de \texttt{Filter2D}, se aplica un filtro Pasa Bajas donde cada uno de los elementos de la ventana tiene un peso uniforme igual a $1/k^2$, cumpliendo que la suma de los pesos sea igual a $1$. Para $k=3$:
+
+\begin{equation}
+H_{\text{blur}} = \frac{1}{9}
+\begin{bmatrix}
+1 & 1 & 1 \\
+1 & 1 & 1 \\
+1 & 1 & 1
+\end{bmatrix}
+\end{equation}
+
+\textbf{Desarrollo paso a paso sobre la matriz $A$:}
+\begin{enumerate}
+    \item Se multiplica cada elemento de la vecindad $A$ por $1$ y se suma fila por fila:
+    \begin{align*}
+        \text{Fila 1: } & 40 + 50 + 200 = 290 \\
+        \text{Fila 2: } & 40 + 60 + 210 = 310 \\
+        \text{Fila 3: } & 50 + 60 + 220 = 330
+    \end{align*}
+    \item Se obtiene la suma acumulada de los 9 vecinos:
+    \begin{equation*}
+        S = 290 + 310 + 330 = 930
+    \end{equation*}
+    \item Se divide el resultado entre el número de celdas ($k^2 = 9$):
+    \begin{equation*}
+        B(i, j) = \frac{930}{9} = 103.33 \approx 103
+    \end{equation*}
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{foto_ec_blur.jpg}
+    \caption{Fotografía del desarrollo paso a paso del filtro Blur / Filter2D.}
+    \label{fig:ec-blur}
+\end{figure}
+
+\subsection{Filtro GaussBlur (Suavizado Gaussiano)}
+
+El filtro \texttt{GaussBlur} atenúa el ruido de alta frecuencia asignando mayor ponderación al píxel central y menor peso hacia la periferia de acuerdo con una distribución gaussiana bidimensional:
+
+\begin{equation}
+G(u, v) = \frac{1}{2\pi\sigma^2} e^{-\frac{u^2 + v^2}{2\sigma^2}}, \qquad
+H_{\text{gauss}} = \frac{1}{16}
+\begin{bmatrix}
+1 & 2 & 1 \\
+2 & 4 & 2 \\
+1 & 2 & 1
+\end{bmatrix}
+\end{equation}
+
+\textbf{Desarrollo paso a paso sobre la matriz $A$:}
+\begin{enumerate}
+    \item Se multiplica cada posición de la matriz $A$ por su coeficiente correspondiente en $H_{\text{gauss}}$:
+    \begin{align*}
+        \text{Fila 1: } & (1 \times 40) + (2 \times 50) + (1 \times 200) = 40 + 100 + 200 = 340 \\
+        \text{Fila 2: } & (2 \times 40) + (4 \times 60) + (2 \times 210) = 80 + 240 + 420 = 740 \\
+        \text{Fila 3: } & (1 \times 50) + (2 \times 60) + (1 \times 220) = 50 + 120 + 220 = 390
+    \end{align*}
+    \item Se suman los productos de las tres filas:
+    \begin{equation*}
+        S = 340 + 740 + 390 = 1470
+    \end{equation*}
+    \item Se divide entre el factor de normalización del kernel ($16$):
+    \begin{equation*}
+        B(i, j) = \frac{1470}{16} = 91.875 \approx 92
+    \end{equation*}
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{foto_ec_gauss.jpg}
+    \caption{Fotografía del desarrollo paso a paso del filtro GaussBlur.}
+    \label{fig:ec-gauss}
+\end{figure}
+
+% ---------------------------------------------------------
+% 3.5 FILTRO SOBEL
+% ---------------------------------------------------------
+
+\subsection{Filtro Sobel (Magnitud de Gradientes Ortogonales)}
+
+El operador \texttt{Sobel} calcula las derivadas parciales de primer orden en las direcciones horizontal ($G_x$) y vertical ($G_y$), combinándolas posteriormente mediante la magnitud vectorial del gradiente:
+
+\begin{equation}
+K_x = 
+\begin{bmatrix}
+-1 & 0 & +1 \\
+-2 & 0 & +2 \\
+-1 & 0 & +1
+\end{bmatrix},
+\qquad
+K_y = 
+\begin{bmatrix}
+-1 & -2 & -1 \\
+ 0 &  0 &  0 \\
++1 & +2 & +1
+\end{bmatrix},
+\qquad
+|G| = \sqrt{G_x^2 + G_y^2}
+\end{equation}
+
+\textbf{Desarrollo paso a paso sobre la matriz $A$:}
+\begin{enumerate}
+    \item Se calcula la convolución horizontal $G_x = K_x * A$:
+    \begin{align*}
+        \text{Fila 1: } & (-1)(40) + (0)(50) + (1)(200) = 160 \\
+        \text{Fila 2: } & (-2)(40) + (0)(60) + (2)(210) = -80 + 420 = 340 \\
+        \text{Fila 3: } & (-1)(50) + (0)(60) + (1)(220) = 170 \\
+        G_x &= 160 + 340 + 170 = 670
+    \end{align*}
+    \item Se calcula la convolución vertical $G_y = K_y * A$:
+    \begin{align*}
+        \text{Fila 1: } & (-1)(40) + (-2)(50) + (-1)(200) = -340 \\
+        \text{Fila 2: } & (0)(40) + (0)(60) + (0)(210) = 0 \\
+        \text{Fila 3: } & (1)(50) + (2)(60) + (1)(220) = 390 \\
+        G_y &= -340 + 0 + 390 = 50
+    \end{align*}
+    \item Se obtiene la magnitud del gradiente y se acota al valor máximo de intensidad ($255$):
+    \begin{equation*}
+        |G| = \sqrt{670^2 + 50^2} = \sqrt{448900 + 2500} = \sqrt{451400} \approx 671.86 \implies B(i, j) = 255
+    \end{equation*}
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{foto_ec_sobel.jpg}
+    \caption{Fotografía del desarrollo paso a paso del operador Sobel.}
+    \label{fig:ec-sobel}
+\end{figure}
+
+\subsection{Filtro Laplacian (Operador de Segunda Derivada)}
+
+El filtro \texttt{Laplacian} aproxima la segunda derivada espacial $\nabla^2 I = \frac{\partial^2 I}{\partial x^2} + \frac{\partial^2 I}{\partial y^2}$ empleando la siguiente máscara discreta de $3\times3$:
+
+\begin{equation}
+H_{\text{lap}} =
+\begin{bmatrix}
+0 &  1 & 0 \\
+1 & -4 & 1 \\
+0 &  1 & 0
+\end{bmatrix}
+\end{equation}
+
+\textbf{Desarrollo paso a paso sobre la matriz $A$:}
+\begin{enumerate}
+    \item Se multiplican los 4 vecinos ortogonales por $1$ y el píxel central por $-4$:
+    \begin{equation*}
+        \nabla^2 A(i, j) = (1)(50) + (1)(40) + (-4)(60) + (1)(210) + (1)(60)
+    \end{equation*}
+    \item Se efectúa la suma algebraica:
+    \begin{equation*}
+        \nabla^2 A(i, j) = 50 + 40 - 240 + 210 + 60 = 120
+    \end{equation*}
+    \item Se toma el valor absoluto del resultado:
+    \begin{equation*}
+        B(i, j) = |120| = 120
+    \end{equation*}
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{foto_ec_laplacian.jpg}
+    \caption{Fotografía del desarrollo paso a paso del filtro Laplaciano.}
+    \label{fig:ec-laplacian}
+\end{figure}
+
+\subsection{Detector de Bordes Canny}
+
+El detector \texttt{Canny} evalúa la magnitud del gradiente $|G| = \sqrt{G_x^2 + G_y^2}$ y su dirección $\theta = \arctan(G_y / G_x)$, clasificando después cada píxel mediante histéresis con los umbrales $T_{\min} = 50$ y $T_{\max} = 150$:
+
+\begin{equation}
+\text{Canny}(i, j) =
+\begin{cases}
+255 \text{ (Borde fuerte)}, & \text{si } |G(i, j)| \ge 150 \\
+255 \text{ (Borde débil conectado)}, & \text{si } 50 \le |G(i, j)| < 150 \\
+0 \text{ (Suprimido)}, & \text{si } |G(i, j)| < 50
+\end{cases}
+\end{equation}
+
+\textbf{Desarrollo paso a paso sobre la matriz $A$:}
+\begin{enumerate}
+    \item A partir de los gradientes obtenidos en el operador Sobel ($G_x = 670$ y $G_y = 50$), se tiene:
+    \begin{equation*}
+        |G(i, j)| = 671.86, \qquad \theta = \arctan\left(\frac{50}{670}\right) = 4.27^\circ
+    \end{equation*}
+    \item Se compara la magnitud contra el umbral superior ($T_{\max} = 150$): dado que $671.86 \ge 150$, el píxel se confirma como un borde fuerte y se le asigna $B(i, j) = 255$.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{foto_ec_canny.jpg}
+    \caption{Fotografía del desarrollo paso a paso del detector Canny.}
+    \label{fig:ec-canny}
+\end{figure}
+
+% ---------------------------------------------------------
+% 3.8 FILTRO SUBSTRACT
+% ---------------------------------------------------------
+
+\subsection{Filtro Substract (Diferencia Absoluta con Ganancia $\alpha = 4.0$)}
+
+Para extraer las componentes de alta frecuencia sin que la resta directa trunque los valores negativos a cero, se calcula la diferencia absoluta entre la matriz original y su versión suavizada con filtro gaussiano, amplificando el resultado por un factor de ganancia $\alpha = 4.0$:
+
+\begin{equation}
+B(i, j) = \min\Big(255, \; 4.0 \times \big| A(i, j) - A_{\text{gauss}}(i, j) \big| \Big)
+\end{equation}
+
+\textbf{Desarrollo paso a paso sobre la matriz $A$:}
+\begin{enumerate}
+    \item Se toma el valor original $A(i, j) = 60$ y el valor suavizado obtenido previamente, $A_{\text{gauss}}(i, j) = 92$.
+    \item Se calcula la diferencia absoluta entre ambos niveles de intensidad:
+    \begin{equation*}
+        |60 - 92| = |-32| = 32
+    \end{equation*}
+    \item Se multiplica por el factor de ganancia $\alpha = 4.0$:
+    \begin{equation*}
+        B(i, j) = 4.0 \times 32 = 128
+    \end{equation*}
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{foto_ec_substract.jpg}
+    \caption{Fotografía del desarrollo paso a paso del filtro Substract.}
+    \label{fig:ec-substract}
+\end{figure}
+
+\subsection{Binarización (\texttt{Binary})}
+
+En la binarización se compara la intensidad de cada píxel frente al umbral $U$:
+
+\begin{equation}
+I_{\text{bin}}(i, j) =
+\begin{cases}
+255, & \text{si } A(i, j) > U \\
+0,   & \text{si } A(i, j) \le U
+\end{cases}
+\end{equation}
+
+\textbf{Desarrollo paso a paso sobre la matriz $A$ (con un umbral $U = 55$):}
+Evaluando cada uno de los 9 elementos de $A$ frente a $U = 55$:
+\begin{equation}
+A = 
+\begin{bmatrix}
+40 & 50 & 200 \\
+40 & 60 & 210 \\
+50 & 60 & 220
+\end{bmatrix}
+\xrightarrow{U = 55}
+I_{\text{bin}} =
+\begin{bmatrix}
+0 &   0 & 255 \\
+0 & 255 & 255 \\
+0 & 255 & 255
+\end{bmatrix}
+\end{equation}
+
+Por lo tanto, para el píxel central $A(i, j) = 60$, dado que $60 > 55$, el resultado binarizado es $I_{\text{bin}}(i, j) = 255$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{foto_ec_binary.jpg}
+    \caption{Fotografía del desarrollo paso a paso del filtro Binary.}
+    \label{fig:ec-binary}
+\end{figure}
+
+% =========================================================
+% 4. RESULTADOS Y CONCLUSIONES
+% =========================================================
+
+\section{Resultados de las pruebas}
+
+En esta sección se presentan las capturas obtenidas durante la ejecución del sistema, aplicando en primer lugar las secuencias de suavizado, binarización y morfología sobre fotografías tomadas con el teléfono celular por USB, y ejecutando posteriormente los algoritmos de análisis.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\linewidth]{foto_resultado_blobs_bordes.png}
+    \caption{Pruebas de conteo de objetos mediante Blobs y Bordes tras el preprocesamiento.}
+    \label{fig:res-1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\linewidth]{foto_resultado_ocr_qr.png}
+    \caption{Pruebas de reconocimiento de texto con OCR y lectura de código QR.}
+    \label{fig:res-2}
+\end{figure}
+
+\section{Conclusiones}
+
+El desarrollo de este proyecto permitió poner en práctica el preprocesamiento de imágenes para su posterior manejo o análisis mediante diferentes algoritmos; a su vez, sirvió para indagar en el desarrollo de interfaces de usuario haciendo uso de C\#. Asimismo, permitió visualizar de forma general cómo la aplicación de distintos filtros en el preprocesamiento de una imagen produce cambios notorios en el resultado de los algoritmos utilizados y refuerza el concepto de ``aprendizaje supervisado'', al comprender que, cuando se preprocesa una imagen antes de evaluarla, se están eligiendo según nuestro criterio las características que buscamos resaltar o procesar al pasarlas por dichos algoritmos.
+
+De igual forma, la realización paso a paso de las ecuaciones que definen cada filtro permitió entender la matemática detrás de las funciones usadas y cómo estas manipulan directamente las matrices de píxeles, dejando claro qué ocurre con los valores de intensidad al aplicar un kernel de suavizado, un operador de bordes o un umbral de binarización. Finalmente, conectar este procesamiento en Python con la interfaz gráfica y la base de datos en PostgreSQL hizo posible integrar todas las etapas vistas en clase dentro de un solo sistema funcional.
+
+\end{document}

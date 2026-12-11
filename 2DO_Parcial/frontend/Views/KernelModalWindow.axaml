@@ -1,0 +1,38 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="frontend.Views.KernelModalWindow"
+        Title="Kernel"
+        Width="320" Height="220"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        Background="#1C2541">
+
+    <Grid RowDefinitions="Auto, *, Auto" Margin="20">
+        <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,10">
+            <TextBlock Text="Kernel" Foreground="#FFFFFF" FontWeight="Bold" FontSize="18" HorizontalAlignment="Center"/>
+            <TextBlock Text="Ajuste impar dinámico (1x1, 3x3, 5x5, ...)" Foreground="#94A3B8" FontSize="12" HorizontalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- Selector con flechas < y > -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto, *, Auto" VerticalAlignment="Center" Margin="10,0">
+            <Button Grid.Column="0" Content="◀" Click="BtnMenosKernel_Click"
+                    Width="46" Height="46" FontSize="16" Background="#0B132B" Foreground="#38BDF8" 
+                    FontWeight="Bold" CornerRadius="8" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Cursor="Hand"/>
+
+            <Border Grid.Column="1" Background="#0B132B" CornerRadius="8" Margin="12,0" Padding="10" BorderBrush="#3A86FF" BorderThickness="1.5">
+                <TextBlock x:Name="TxtKernelDisplay" Text="1 x 1" Foreground="#FFFFFF" 
+                           FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+
+            <Button Grid.Column="2" Content="▶" Click="BtnMasKernel_Click"
+                    Width="46" Height="46" FontSize="16" Background="#0B132B" Foreground="#38BDF8" 
+                    FontWeight="Bold" CornerRadius="8" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Cursor="Hand"/>
+        </Grid>
+
+        <!-- Botón Aplicar (Aplica el kernel seleccionado y cierra la ventana) -->
+        <Button Grid.Row="2" Content="Aplicar" Click="BtnAplicar_Click"
+                Background="#3A86FF" Foreground="#FFFFFF" FontWeight="Bold" Height="38"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                CornerRadius="8" Cursor="Hand"/>
+    </Grid>
+</Window>

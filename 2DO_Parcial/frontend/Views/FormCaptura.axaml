@@ -1,0 +1,137 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="frontend.Views.FormCaptura"
+             Background="#0B132B">
+
+    <UserControl.Styles>
+        <Style Selector="Button.btn-primary">
+            <Setter Property="Background" Value="#3A86FF"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.btn-primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1D4ED8"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+
+        <Style Selector="Button.btn-success">
+            <Setter Property="Background" Value="#10B981"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.btn-success:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#059669"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+
+        <Style Selector="Button.btn-danger">
+            <Setter Property="Background" Value="#EF4444"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.btn-danger:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#DC2626"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+
+        <Style Selector="Button.btn-next">
+            <Setter Property="Background" Value="#8B5CF6"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.btn-next:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#7C3AED"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto, *, Auto">
+        <!-- Barra de Encabezado Superior -->
+        <Border Grid.Row="0" Background="#1C2541" Padding="20,12" BoxShadow="0 2 10 0 #20000000">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="A.V.S | Captura de Video" Foreground="#FFFFFF" FontWeight="Bold" FontSize="16"/>
+                    <TextBlock Text="(Cámara Celular USB)" Foreground="#94A3B8" FontSize="13" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock x:Name="TxtStatus" Text="Estado: Esperando acción" Foreground="#60A5FA" FontSize="13" 
+                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Contenedor Principal: Vista Única Central + Panel Lateral de Controles -->
+        <Grid Grid.Row="1" ColumnDefinitions="*, 240" Margin="16">
+            
+            <!-- VISTA ÚNICA (Alterna entre en vivo y foto tomada congelada) -->
+            <Border Grid.Column="0" Background="#1C2541" CornerRadius="12" Padding="14" Margin="0,0,14,0">
+                <Grid RowDefinitions="Auto, *">
+                    <!-- Título dinámico que indica qué se está viendo -->
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <TextBlock x:Name="TxtViewTitle" Text="CAM Celular (En Vivo)" Foreground="#FFFFFF" FontWeight="Bold" FontSize="15"/>
+                        <TextBlock x:Name="TxtModeBadge" Text="[ Modo: Transmisión ]" Foreground="#38BDF8" FontSize="12" 
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    
+                    <Border Grid.Row="1" Background="#0B132B" CornerRadius="8" ClipToBounds="True" BorderBrush="#3A86FF" BorderThickness="1">
+                        <Panel>
+                            <Image x:Name="MainDisplayImage" Stretch="Uniform"/>
+                            
+                            <StackPanel x:Name="PlaceholderDisplay" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6">
+                                <TextBlock x:Name="TxtPlaceholderMain" Text="[ CÁMARA APAGADA ]" Foreground="#64748B" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="TxtPlaceholderSub" Text="Presione ON para iniciar vista previa" Foreground="#475569" FontSize="12" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Panel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- PANEL DE CONTROLES: ON, OFF, TOMAR FOTO, PREPROCESAMIENTO -->
+            <Border Grid.Column="1" Background="#1C2541" CornerRadius="12" Padding="16" BoxShadow="0 4 12 0 #20000000">
+                <StackPanel Spacing="14" VerticalAlignment="Center">
+                    <TextBlock Text="Opciones de Captura" Foreground="#FFFFFF" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center"/>
+                    <Separator Background="#334155" Margin="0,2,0,6"/>
+
+                    <!-- Botón ON -->
+                    <Button x:Name="BtnON" Classes="btn-success" Content="ON" Click="BtnON_Click"
+                            Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+
+                    <!-- Botón OFF -->
+                    <Button x:Name="BtnOFF" Classes="btn-danger" Content="OFF" Click="BtnOFF_Click"
+                            Height="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                            IsEnabled="False"/>
+
+                    <Separator Background="#334155" Margin="0,4"/>
+
+                    <!-- Botón Tomar Foto / Tomar Otra Foto -->
+                    <Button x:Name="BtnTomarFoto" Classes="btn-primary" Content="Tomar Foto" Click="BtnTomarFoto_Click"
+                            Height="46" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+
+                    <!-- Botón Volver a la Cámara (Permite reanudar vista previa antes de procesar) -->
+                    <Button x:Name="BtnReanudarCamara" Classes="btn-primary" Content="Reanudar Cámara" Click="BtnReanudarCamara_Click"
+                            Height="38" Background="#334155" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                            IsVisible="False"/>
+
+                    <Separator Background="#334155" Margin="0,4"/>
+
+                    <!-- Botón Preprocesamiento (Reemplaza a Next) -->
+                    <Button x:Name="BtnPreprocesamiento" Classes="btn-next" Content="Preprocesamiento ➔" Click="BtnPreprocesamiento_Click"
+                            Height="46" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                            IsEnabled="False"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Barra Inferior de Estado -->
+        <Border Grid.Row="2" Background="#0F172A" Padding="10">
+            <TextBlock Text="Ventana 2: Captura A.V.S — Examen Visión Artificial 2do Parcial" 
+                       Foreground="#64748B" FontSize="12" HorizontalAlignment="Center"/>
+        </Border>
+    </Grid>
+</UserControl>

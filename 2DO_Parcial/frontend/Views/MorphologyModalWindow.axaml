@@ -1,0 +1,77 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="frontend.Views.MorphologyModalWindow"
+        Title="Morphology"
+        Width="360" Height="380"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        Background="#1C2541">
+
+    <Grid RowDefinitions="Auto, *, Auto" Margin="20">
+        <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,10">
+            <TextBlock Text="Morphology" Foreground="#FFFFFF" FontWeight="Bold" FontSize="18" HorizontalAlignment="Center"/>
+            <TextBlock Text="Ajuste de Umbral, Kernel, Erosión y Dilatación" Foreground="#94A3B8" FontSize="12" HorizontalAlignment="Center"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Spacing="12" VerticalAlignment="Center">
+            
+            <!-- Fila 1: Umbral < 128 > -->
+            <Grid ColumnDefinitions="90, Auto, *, Auto">
+                <TextBlock Grid.Column="0" Text="Umbral" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Content="◀" Click="BtnUmbralMenos_Click" Width="38" Height="36" 
+                        Background="#0B132B" Foreground="#38BDF8" FontWeight="Bold" CornerRadius="6" Cursor="Hand"/>
+                <Border Grid.Column="2" Background="#0B132B" CornerRadius="6" Margin="8,0" Padding="6" BorderBrush="#3A86FF" BorderThickness="1">
+                    <TextBlock x:Name="TxtUmbralVal" Text="128" Foreground="#FFFFFF" FontWeight="Bold" FontSize="16" 
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <Button Grid.Column="3" Content="▶" Click="BtnUmbralMas_Click" Width="38" Height="36" 
+                        Background="#0B132B" Foreground="#38BDF8" FontWeight="Bold" CornerRadius="6" Cursor="Hand"/>
+            </Grid>
+
+            <!-- Fila 2: Kernel < 3 x 3 > para la morfología -->
+            <Grid ColumnDefinitions="90, Auto, *, Auto">
+                <TextBlock Grid.Column="0" Text="Kernel" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Content="◀" Click="BtnKernelMenos_Click" Width="38" Height="36" 
+                        Background="#0B132B" Foreground="#38BDF8" FontWeight="Bold" CornerRadius="6" Cursor="Hand"/>
+                <Border Grid.Column="2" Background="#0B132B" CornerRadius="6" Margin="8,0" Padding="6" BorderBrush="#3A86FF" BorderThickness="1">
+                    <TextBlock x:Name="TxtKernelVal" Text="3 x 3" Foreground="#FFFFFF" FontWeight="Bold" FontSize="15" 
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <Button Grid.Column="3" Content="▶" Click="BtnKernelMas_Click" Width="38" Height="36" 
+                        Background="#0B132B" Foreground="#38BDF8" FontWeight="Bold" CornerRadius="6" Cursor="Hand"/>
+            </Grid>
+
+            <!-- Fila 3: Erode < 1 > -->
+            <Grid ColumnDefinitions="90, Auto, *, Auto">
+                <TextBlock Grid.Column="0" Text="Erode" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Content="◀" Click="BtnErodeMenos_Click" Width="38" Height="36" 
+                        Background="#0B132B" Foreground="#38BDF8" FontWeight="Bold" CornerRadius="6" Cursor="Hand"/>
+                <Border Grid.Column="2" Background="#0B132B" CornerRadius="6" Margin="8,0" Padding="6" BorderBrush="#3A86FF" BorderThickness="1">
+                    <TextBlock x:Name="TxtErodeVal" Text="1" Foreground="#FFFFFF" FontWeight="Bold" FontSize="16" 
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <Button Grid.Column="3" Content="▶" Click="BtnErodeMas_Click" Width="38" Height="36" 
+                        Background="#0B132B" Foreground="#38BDF8" FontWeight="Bold" CornerRadius="6" Cursor="Hand"/>
+            </Grid>
+
+            <!-- Fila 4: Dilate < 1 > -->
+            <Grid ColumnDefinitions="90, Auto, *, Auto">
+                <TextBlock Grid.Column="0" Text="Dilate" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Content="◀" Click="BtnDilateMenos_Click" Width="38" Height="36" 
+                        Background="#0B132B" Foreground="#38BDF8" FontWeight="Bold" CornerRadius="6" Cursor="Hand"/>
+                <Border Grid.Column="2" Background="#0B132B" CornerRadius="6" Margin="8,0" Padding="6" BorderBrush="#3A86FF" BorderThickness="1">
+                    <TextBlock x:Name="TxtDilateVal" Text="1" Foreground="#FFFFFF" FontWeight="Bold" FontSize="16" 
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <Button Grid.Column="3" Content="▶" Click="BtnDilateMas_Click" Width="38" Height="36" 
+                        Background="#0B132B" Foreground="#38BDF8" FontWeight="Bold" CornerRadius="6" Cursor="Hand"/>
+            </Grid>
+
+        </StackPanel>
+
+        <Button Grid.Row="2" Content="Cerrar" Click="BtnCerrar_Click"
+                Background="#3A86FF" Foreground="#FFFFFF" FontWeight="Bold" Height="38"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                CornerRadius="8" Cursor="Hand" Margin="0,10,0,0"/>
+    </Grid>
+</Window>

@@ -33,7 +33,6 @@ namespace frontend.Views
 
             TxtStatus.Text = "Procesando y obteniendo capas...";
 
-            // Llama a la API que procesa separar_capas en Python
             Dictionary<string, string>? capas = await ApiService.GetColorLayersAsync(_imagePath);
 
             if (capas != null)
@@ -61,7 +60,6 @@ namespace frontend.Views
             try
             {
                 byte[] bytes;
-                // Detecta si la API respondió en formato Hexadecimal o Base64
                 if (IsHexString(rawData))
                 {
                     bytes = ConvertHexToBytes(rawData);

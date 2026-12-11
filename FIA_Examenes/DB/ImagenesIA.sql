@@ -20,7 +20,7 @@ create table imagenes (
     fecha timestamp default current_timestamp,
     tipo varchar(20) default 'original',
     imagen_original bytea,
-    matriz_pixeles jsonb not null, -- Reemplaza a la tabla 'pixeles'
+    matriz_pixeles jsonb not null,
     constraint fk_imagen_usuario
         foreign key (id_usuario)
         references usuarios(id_usuario)
@@ -61,7 +61,7 @@ create table imagenes_preprocesadas (
     alto integer not null,
     fecha timestamp default current_timestamp,
     imagen bytea,
-    matriz_pixeles jsonb not null, -- Reemplaza a la tabla 'pixeles_preprocesados'
+    matriz_pixeles jsonb not null,
     constraint fk_imagen_preprocesada
         foreign key (id_preprocesamiento)
         references preprocesamientos(id_preprocesamiento)

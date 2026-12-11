@@ -33,11 +33,11 @@ def escala_grises(imagen_bgr):
 def convertir_hsv(imagen_bgr):
     return cv2.cvtColor(imagen_bgr, cv2.COLOR_BGR2HSV)
 
-# Destacar Rojo (Estilo RojoLive: todo lo demás a negro)
+# Destacar Rojo
 def destacar_rojo(imagen_bgr):
     img_hsv = cv2.cvtColor(imagen_bgr, cv2.COLOR_BGR2HSV)
 
-    # Rangos de rojo ajustados como en RojoLive
+    # Rangos de rojo
     rojo_bajo1 = np.array([0, 100, 20], np.uint8)
     rojo_alto1 = np.array([8, 255, 255], np.uint8)
     rojo_bajo2 = np.array([175, 100, 20], np.uint8)
@@ -47,7 +47,6 @@ def destacar_rojo(imagen_bgr):
     mask2 = cv2.inRange(img_hsv, rojo_bajo2, rojo_alto2)
     mask_roja = cv2.add(mask1, mask2)
 
-    # Aplicar máscara lógica dejando en negro todo lo demás
     return cv2.bitwise_and(imagen_bgr, imagen_bgr, mask=mask_roja)
 
 # Destacar Verde

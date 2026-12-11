@@ -4,7 +4,6 @@
              Background="#F1F5F9">
 
     <Grid RowDefinitions="Auto, *, Auto">
-        <!-- Banner Superior -->
         <Border Grid.Row="0" Background="#0C3B7C" Padding="15">
             <DockPanel>
                 <TextBlock Text="Módulo de Preprocesamiento de Imágenes" 

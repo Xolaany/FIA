@@ -7,7 +7,7 @@ import os
 
 #Funcion Generar Video(frames/fotogramas)
 async def videoGen(request: Request):
-    img = cv2.VideoCapture(0, cv2.CAP_V4L2)
+    img = cv2.VideoCapture(2)
     try:
         while img.isOpened():
 
@@ -18,7 +18,7 @@ async def videoGen(request: Request):
             if not success:
                 break
             
-            frame = cv2.flip(frame, 1)
+            #frame = cv2.flip(frame, 1)
 
             _, buffer = cv2.imencode('.jpg', frame)
             frame_bytes = buffer.tobytes()

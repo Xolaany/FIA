@@ -5,7 +5,7 @@
              Background="#F4F6F9">
 
     <Grid RowDefinitions="Auto, *">
-        <Border Grid.Row="0" Background="#0C3B7C" Padding="15">
+        <Border Grid.Row="0" Background="#0469f7" Padding="15">
             <StackPanel HorizontalAlignment="Center">
                 <TextBlock Text="Examen 1er Parcial" Foreground="White" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center"/>
                 <TextBlock Text="Universidad Politécnica de Querétaro" Foreground="#D1E3FF" FontSize="12" HorizontalAlignment="Center" Margin="0,4,0,0"/>
@@ -17,11 +17,11 @@
                 <TextBlock Text="Iniciar Sesión" FontSize="22" FontWeight="SemiBold" Foreground="#1E293B" HorizontalAlignment="Center" Margin="0,0,0,10"/>
                 
                 <TextBlock Text="Usuario:" Foreground="#475569" FontWeight="Medium"/>
-                <!-- Cambio de Watermark a PlaceholderText -->
+                
                 <TextBox x:Name="TxtUser" PlaceholderText="Ingrese su usuario" Height="40" VerticalContentAlignment="Center"/>
 
                 <TextBlock Text="Contraseña:" Foreground="#475569" FontWeight="Medium"/>
-                <!-- Cambio de Watermark a PlaceholderText -->
+                
                 <TextBox x:Name="TxtPassword" PlaceholderText="••••••••" PasswordChar="•" Height="40" VerticalContentAlignment="Center"/>
 
                 <Button Content="ACCEDER" Click="BtnLogin_Click" Background="#0C3B7C" Foreground="White" 
@@ -29,10 +29,9 @@
                         VerticalContentAlignment="Center" FontWeight="Bold" Margin="0,15,0,0"/>
 
                 <Button Content="¿No tienes cuenta? Regístrate aquí" Click="BtnShowRegister_Click" 
-                        Background="Transparent" Foreground="#2563EB" HorizontalAlignment="Center"/>
+                        Background="Transparent" Foreground="#2d52a0" HorizontalAlignment="Center"/>
             </StackPanel>
 
-            <!-- REGISTER PANEL -->
             <ScrollViewer x:Name="RegisterPanel" IsVisible="False" VerticalScrollBarVisibility="Auto">
                 <StackPanel Spacing="10">
                     <TextBlock Text="Nuevo Registro" FontSize="20" FontWeight="SemiBold" Foreground="#1E293B" HorizontalAlignment="Center" Margin="0,0,0,10"/>

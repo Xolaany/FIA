@@ -7,15 +7,15 @@ app = FastAPI(title="ExamenAPI")
 
 @app.on_event("startup")
 def startup_event():
-    # Inicializa la conexión con PostgreSQL
+    # Inicializa la conexión
     BaseDatos.conectar()
 
 @app.on_event("shutdown")
 def shutdown_event():
-    # Cierra la conexión de forma limpia
+    # Cierra la conexión
     BaseDatos.cerrar_conexion()
 
-# Incluir todas las rutas definidas en API.py
+# rutas
 app.include_router(api_router)
 
 

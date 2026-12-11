@@ -13,7 +13,7 @@ namespace frontend.Views
         private string _lastAction = "original";
         private double _lastParam = 1.0;
         private int _currentImageId = 0;
-        private int _userId = 1; // Asigna aquí el ID del usuario con sesión activa
+        private int _userId = 1;
 
         public PreprocessingView()
         {
@@ -84,7 +84,6 @@ namespace frontend.Views
 
             TxtStatus.Text = "Estado: Guardando en Base de Datos...";
 
-            // 1. Si no se ha guardado la imagen original previamente, la registramos en la BD para obtener su ID
             if (_currentImageId == 0)
             {
                 int newId = await ApiService.SaveOriginalImageAsync(_userId, Path.GetFileName(_imagePath), _imagePath);
@@ -99,7 +98,7 @@ namespace frontend.Views
                 }
             }
 
-            // Guardar el preprocesamiento usando el ID
+            // Guardar el preprocesamiento
             double? paramVal = _lastAction == "gamma" ? _lastParam : null;
             bool success = await ApiService.SavePreprocessedImageAsync(_currentImageId, _lastAction, _imagePath, paramVal);
             
